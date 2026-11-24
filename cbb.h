@@ -8,7 +8,9 @@
 #ifndef CBB_H
 #define	CBB_H
 #define I2CFREQUENCY         100000
-
+#define LOG_LENGTH           11
+#define LOG_DATA_LENGTH      10
+#define LOG_CAPACITY         10
 
 typedef enum screen
 {   
@@ -16,7 +18,7 @@ typedef enum screen
     DashboardScreen,
     MainMenuScreen,
     SetTimeScreen, 
-    ChangPasswordScreen,
+    ChangePasswordScreen,
     PasswordScreen,
     LoginScreen
 } CarScreens;
@@ -24,7 +26,7 @@ typedef enum screen
 
 static const char gears[6][3] = { "GN","G1","G2","G3","G4","GR" };
 
-static const char set_password[5] = "1010";
+
 
 typedef struct {
     unsigned int speed;       
@@ -33,18 +35,20 @@ typedef struct {
 } CarEvent;
 
 static const char *main_menu[5] = {"View log", "Clear log", "Download log","Set Time", "ChangePassword"};
-unsigned char menu_pos = 0, menu_pointer = 0;
+
 
 static void get_time(void); 
+void display_dashboard();   
 
-void display_dashboard();
 void update_car_event();
-void get_password_from_user();
+void set_password_screen_prompt(char *prompt);
 void log_car_event();
+void init_log_state(void);
 CarScreens get_password(unsigned char key);
+CarScreens set_new_password(unsigned char key);
 void display_main_menu();
-void change_password();
 void change_rtc_time();
+void change_password();
 void display_logs();
 
 #endif	/* CBB_H */

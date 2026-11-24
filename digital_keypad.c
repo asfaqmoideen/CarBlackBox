@@ -1,4 +1,5 @@
 #include <xc.h>
+#include "clcd.h"
 #include "digital_keypad.h"
 
 void init_digital_keypad(void)
@@ -10,22 +11,33 @@ void init_digital_keypad(void)
 unsigned char read_digital_keypad(unsigned char mode)
 {
     static unsigned char once = 1;
+    unsigned char key = KEYPAD_PORT & INPUT_LINES;
     
     if (mode == LEVEL_DETECTION)
     {
-        return KEYPAD_PORT & INPUT_LINES;
+        return key;
     }
     else
     {
-        if (((KEYPAD_PORT & INPUT_LINES) != ALL_RELEASED) && once)
+        if (key == ALL_RELEASED)
         {
-            once = 0;
-            
-            return KEYPAD_PORT & INPUT_LINES;
+            if (!once)
+            {
+                __delay_ms(20);
+                if ((KEYPAD_PORT & INPUT_LINES) == ALL_RELEASED)
+                {
+                    once = 1;
+                }
+            }
         }
-        else if ((KEYPAD_PORT & INPUT_LINES) == ALL_RELEASED)
+        else if (once)
         {
-            once = 1;
+            __delay_ms(20);
+            if ((KEYPAD_PORT & INPUT_LINES) == key)
+            {
+                once = 0;
+                return key;
+            }
         }
     }
     

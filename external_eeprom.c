@@ -9,6 +9,7 @@
 #include <xc.h>
 #include "external_eeprom.h"
 #include "i2c.h"
+#include "cbb.h"
 
 void write_external_eeprom(unsigned char address, unsigned char data)
 {
@@ -44,5 +45,13 @@ void eeprom_write_string(unsigned char memory_loc, char *data)
         memory_loc++;
         
     }
+}
+
+
+void eeprom_read_string(unsigned char memory_loc, char *result)
+{
+    for (int i = 0; i < LOG_DATA_LENGTH; i++)
+        result[i] = read_external_eeprom(memory_loc + i);
+    result[LOG_DATA_LENGTH] = '\0';
 }
 
