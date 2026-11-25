@@ -34,6 +34,14 @@ unsigned char menu_pos = 0, log_scroll_pos = 0;
 static unsigned char set_password[5] = "1010";
 
 
+void set_time(unsigned char hh, unsigned char mm, unsigned char ss)
+{
+    write_ds1307(HOUR_ADDR, ((hh / 10) << 4) | (hh % 10)); 
+    write_ds1307(MIN_ADDR,  ((mm / 10) << 4) | (mm % 10));
+    write_ds1307(SEC_ADDR,  ((ss / 10) << 4) | (ss % 10)); 
+}
+
+
 static void get_time()
 {
     unsigned char clock_reg[3];
@@ -243,6 +251,8 @@ void change_password()
 void change_rtc_time()
 {   
     clcd_print("Change RTC Time", LINE1(0));
+    _delay_ms(1000);
+    
 
 }
 
@@ -346,3 +356,6 @@ CarScreens set_new_password(unsigned char key)
     }
     return ChangePasswordScreen;
 }
+
+
+
