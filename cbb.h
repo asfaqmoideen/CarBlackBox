@@ -38,7 +38,7 @@ static const char *main_menu[5] = {"View log", "Clear log", "Download log","Set 
 
 
 static void get_time(void); 
-void set_time(unsigned char hh, unsigned char mm, unsigned char ss);
+void set_time(unsigned char *new_time);
 void display_dashboard();   
 
 void update_car_event();
@@ -46,10 +46,12 @@ void set_password_screen_prompt(char *prompt);
 void log_car_event();
 CarScreens get_password(unsigned char key);
 CarScreens set_new_password(unsigned char key);
+CarScreens set_rtc_time(unsigned char key);
 void display_main_menu();
-void change_rtc_time();
-void change_password();
+void display_setTimeScreen();
+void display_changePasswordScreen();
 void display_logs();
+void display_time(unsigned char *time);
 
 #endif	/* CBB_H */
 

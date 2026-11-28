@@ -66,7 +66,7 @@ void main(void)
             key = ALL_RELEASED;;
         }
         
-        if(key == SW1)
+        if(key == SW1 && screen_flag == DashboardScreen)
         {
             //increment the gear
               if (myCar.gear_pos < 5) 
@@ -75,7 +75,7 @@ void main(void)
             update_car_event();
             log_car_event();
         }
-        else if(key == SW2)
+        else if(key == SW2 && screen_flag == DashboardScreen)
         {
             //decrement the gear 
               if (myCar.gear_pos > 0) 
@@ -85,7 +85,7 @@ void main(void)
              log_car_event();
             
         }
-        else if(key == SW3)
+        else if(key == SW3 && screen_flag == DashboardScreen)
         {
             //Collision
             strcpy(myCar.event, "C ");
@@ -125,21 +125,30 @@ void main(void)
     
                  else if(key == SW6)
                  {
-                      if(menu_pos == 0 || menu_pos == 3 || menu_pos == 4)
+                      if(menu_pos == ChangePasswordScreen)
                       {
-                             screen_flag = menu_pos;
-                                return_time = 10;
-                                if(screen_flag == ChangePasswordScreen)
-                                    change_password();
+                            return_time = 10;
+                            display_changePasswordScreen();
+                      }
+                      else if(menu_pos == SetTimeScreen)
+                      { 
+                            screen_flag = SetTimeScreen;
+                            display_setTimeScreen();
+                      }
+                      else if(menu_pos == 0)
+                      {
+                           screen_flag = ViewLogScreen;
+                           log_scroll_pos = 0;
                       }
                       else if(menu_pos == 1)
                       {
-                            // clear log
+                           // clear log
                       }
                       else if(menu_pos == 2)
                       {
                            // download log
                       }
+                    
 
                  }
 
@@ -183,7 +192,7 @@ void main(void)
                 display_logs();
                 break;
             case SetTimeScreen:
-                change_rtc_time();
+                screen_flag = set_rtc_time(key);
                 break;
             case ChangePasswordScreen:
                 screen_flag = set_new_password(key);
@@ -193,94 +202,3 @@ void main(void)
     return;
 }
 
-
-// unsigned char view_log_screen()
-// {
-//     static unsigned char start, event_num = 0, count = 0, held_key, i, first = 1;
-//     unsigned char h, m, s, event_pos, read_speed, key;
-//     unsigned char speed_arr[6];
-//     unsigned char disp_time[16] = "                ";
-//     if(first)
-//     {
-//         i = event_count;
-//         first = 0;
-//     }
-//     // increment event num based on key press
-//     key = read_digital_keypad(LEVEL);
-//     if(key == SW1 || key == SW2)
-//     {
-//         held_key = key;
-//         count++;
-//     }
-//     if(key == ALL_RELEASED)
-//     {
-//         if(count > 0 && count < 5)
-//         {
-//             if(held_key == SW2)
-//             {
-//                 if(event_num + 1 < event_count)
-//                     event_num++;
-//                 else 
-//                     event_num = 0;
-//             }
-//             else if(held_key == SW1)
-//             {
-//                 if(event_num > 0)
-//                     event_num--;
-//                 else 
-//                     event_num = event_count - 1;
-//             }
-//         }
-//         count = 0;
-//     }
-//     if(count >= 5)
-//     {
-//         count = 0;
-//         if(held_key == SW5)
-//         {
-//             first = 1;
-//             return MAIN_MENU_SCREEN;
-//         }
-            
-//     }
-    
-//     start = event_num*5;
-//     if(event_count == 0)
-//     {
-//         clcd_clear(LINE2(0));
-//         clcd_print("No logs available", LINE1(0));
-//     }
-//     else
-//     {
-//         i--;
-//         if(i > 0)
-//         {
-//             h = read_external_eeprom(start);
-//             m = read_external_eeprom(start + 1);
-//             s = read_external_eeprom(start + 2);
-//             event_pos = read_external_eeprom(start + 3);
-//             read_speed = read_external_eeprom(start + 4);
-
-//             // display the read values
-//             fill_speed(read_speed, speed_arr);
-//             disp_time[0] = (h/10) + '0';
-//             disp_time[1] = (h%10) + '0';
-//             disp_time[2] = ':';
-//             disp_time[3] = (m/10) + '0';
-//             disp_time[4] = (m%10) + '0';
-//             disp_time[5] = ':';
-//             disp_time[6] = (s/10) + '0';
-//             disp_time[7] = (s%10) + '0';
-//             disp_time[8] = '\0';
-
-//             unsigned char event_index = event_pos + '0';
-//             clcd_print("E.n TIME  E SPEED", LINE1(0));
-//             clcd_putch(event_index, LINE2(0));
-//             clcd_print(disp_time, LINE2(2));
-//             clcd_print(events[event_pos], LINE2(10));
-//             clcd_print(speed_arr, LINE2(13));
-//         }
-//     }
-            
-//     return VIEW_LOG_SCREEN;
-// }
