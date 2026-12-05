@@ -18,7 +18,7 @@
 #include "timers.h"
 #define PASSWORD_OFFSET 6
 
-unsigned char time[7], new_time[7]; //HHMMSS
+unsigned char time[7]; //HHMMSS
 extern CarEvent myCar;
 unsigned char log[LOG_LENGTH+1];
 unsigned char log_count = 0;
@@ -32,20 +32,15 @@ extern volatile unsigned char sec, return_time;
 unsigned char change_password_flag = 0;
 unsigned char menu_pos = 0, log_scroll_pos = 0;
 static unsigned char set_password[5] = "1010";
-unsigned char set_time_position = 0;
-static const unsigned char max_d[6] = {'2','9','5','9','5','9'};
 
 
-void set_time(unsigned char *new_time)
+void set_time(unsigned char hh, unsigned char mm, unsigned char ss)
 {
-    unsigned char hh = (new_time[0] - '0') * 10 + (new_time[1] - '0');
-    unsigned char mm = (new_time[2] - '0') * 10 + (new_time[3] - '0');
-    unsigned char ss = (new_time[4] - '0') * 10 + (new_time[5] - '0');
-
-    write_ds1307(HOUR_ADDR, ((hh / 10) << 4) | (hh % 10));
+    write_ds1307(HOUR_ADDR, ((hh / 10) << 4) | (hh % 10)); 
     write_ds1307(MIN_ADDR,  ((mm / 10) << 4) | (mm % 10));
-    write_ds1307(SEC_ADDR,  ((ss / 10) << 4) | (ss % 10));
+    write_ds1307(SEC_ADDR,  ((ss / 10) << 4) | (ss % 10)); 
 }
+
 
 static void get_time()
 {
@@ -60,12 +55,19 @@ static void get_time()
     // HH -> 
     time[0] = ((clock_reg[0] >> 4) & 0x03) + '0';
     time[1] = (clock_reg[0] & 0x0F) + '0';
-
+    
+    clcd_putch(time[0],LINE2(0));
+    clcd_putch(time[1],LINE2(1));
+    clcd_putch(':',LINE2(2));
     
     //time[2] = ':';
     // MM 
     time[2] = ((clock_reg[1] >> 4) & 0x07) + '0';
     time[3] = (clock_reg[1] & 0x0F) + '0';
+    
+    clcd_putch(time[2],LINE2(3));
+    clcd_putch(time[3],LINE2(4));
+    clcd_putch(':',LINE2(5));
     
     //time[5] = ':';
     // SS
@@ -73,6 +75,8 @@ static void get_time()
     time[5] = (clock_reg[2] & 0x0F) + '0';
     time[6] = '\0';
     
+    clcd_putch(time[4],LINE2(6));
+    clcd_putch(time[5],LINE2(7));
     
 }
 
@@ -81,18 +85,6 @@ void display_dashboard()
     clcd_print("  TIME   EV  SP ", LINE1(0));
     
     get_time();
-
-    clcd_putch(time[0],LINE2(0));
-    clcd_putch(time[1],LINE2(1));
-    clcd_putch(':',LINE2(2));
-        
-    clcd_putch(time[2],LINE2(3));
-    clcd_putch(time[3],LINE2(4));
-    clcd_putch(':',LINE2(5));
-
-    clcd_putch(time[4],LINE2(6));
-    clcd_putch(time[5],LINE2(7));
-
  
     clcd_print(myCar.event, LINE2(9));
     
@@ -198,6 +190,8 @@ CarScreens get_password(unsigned char key)
     return LoginScreen;
 }
 
+
+
 void display_main_menu()
 {   
 
@@ -207,6 +201,7 @@ void display_main_menu()
     clcd_print(main_menu[menu_pos+1], LINE2(1));
     
 }
+
 
 void set_password_screen_prompt(char *prompt)
 {
@@ -219,6 +214,7 @@ void set_password_screen_prompt(char *prompt)
     clcd_write(DISP_ON_AND_CURSOR_ON, INST_MODE);
 
 }
+
 
 void display_logs()
 {
@@ -243,11 +239,20 @@ void display_logs()
 
 }
 
-void display_changePasswordScreen()
+
+void change_password()
 {
     clcd_print("Change Password ", LINE1(0));
     __delay_ms(1000);
     set_password_screen_prompt("ENTER OLD PASS");  
+
+}
+
+void change_rtc_time()
+{   
+    clcd_print("Change RTC Time", LINE1(0));
+    _delay_ms(1000);
+    
 
 }
 
@@ -352,64 +357,5 @@ CarScreens set_new_password(unsigned char key)
     return ChangePasswordScreen;
 }
 
-void display_setTimeScreen()
-{       
-    clear_display();
-    clcd_print("Change RTC Time", LINE1(0));
-    
-    get_time();
-
-    strcpy(new_time, time);
-
-    display_time(new_time);
-    
-}
 
 
-void display_time(unsigned char *time)
-{
-    clcd_putch(time[0],LINE2(4));
-    clcd_putch(time[1],LINE2(5));
-    clcd_putch(':',LINE2(6));
-        
-    clcd_putch(time[2],LINE2(7));
-    clcd_putch(time[3],LINE2(8));
-    clcd_putch(':',LINE2(9));
-
-    clcd_putch(time[4],LINE2(10));
-    clcd_putch(time[5],LINE2(11));
-}
-
-
-CarScreens set_rtc_time(unsigned char key)
-{   
-    
-    display_time(new_time);
-   clcd_write(LINE2(4 + set_time_position + set_time_position/2), INST_MODE);
-
-    if(key == SW4)
-    {   
-        if(set_time_position < 5)
-        {
-            set_time_position++;
-            return SetTimeScreen;
-        }
-
-        clear_display();
-        clcd_print("Time Set!", LINE2(4));
-        set_time(new_time);
-        clcd_write(DISP_ON_AND_CURSOR_OFF, INST_MODE);
-        __delay_ms(2000);
-        set_time_position = 0;
-        clear_display();
-        return MainMenuScreen;
-    }
-
-
-    if(key == SW5) {
-        if(++new_time[set_time_position] > max_d[set_time_position])
-            new_time[set_time_position] = '0';
-    }
-
-    return SetTimeScreen;
-}
