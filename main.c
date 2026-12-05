@@ -16,6 +16,7 @@
 #include "i2c.h"
 #include "cbb.h"
 #include "timers.h"  
+#include "uart.h"
 
 #pragma config WDTE = OFF
 
@@ -36,6 +37,7 @@ static void init_config(void)
     init_adc();
     init_ds1307();
     init_timer0();
+    init_uart(9600);
     GIE =   1 ;
 }
 
@@ -128,6 +130,7 @@ void main(void)
                       if(menu_pos == ChangePasswordScreen)
                       {
                             return_time = 10;
+                            screen_flag = ChangePasswordScreen;
                             display_changePasswordScreen();
                       }
                       else if(menu_pos == SetTimeScreen)
@@ -142,13 +145,18 @@ void main(void)
                       }
                       else if(menu_pos == 1)
                       {
-                           // clear log
+                           clcd_print("Clearing logs...", LINE1(0));
+                           clear_logs();
+                           clcd_print("Logs cleared", LINE2(2));
+                           __delay_ms(1500);
+                           clear_display();
                       }
-                      else if(menu_pos == 2)
+                      else if(menu_pos ==  2)
                       {
                            // download log
+                           screen_flag = DownloadLogScreen;
+                           display_DownloadLogScreen();
                       }
-                    
 
                  }
 
@@ -164,7 +172,7 @@ void main(void)
                  }
                  else if(key == SW5)
                  {
-                    if(log_scroll_pos < log_count)
+                    if(log_scroll_pos + 1 < log_count)
                         log_scroll_pos++;
                  }
 
@@ -197,8 +205,12 @@ void main(void)
             case ChangePasswordScreen:
                 screen_flag = set_new_password(key);
                 break;
+            case DownloadLogScreen:
+                screen_flag = download_logs_through_uart();
+                break;
         }
     }
     return;
 }
+
 
